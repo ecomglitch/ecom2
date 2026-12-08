@@ -90,12 +90,18 @@
           assign now = total | times: keep | divided_by: 100
           assign save = was | minus: now
 
-          assign gifts = ''
-          if s[k_g1] != blank
-            assign gifts = gifts | append: s[k_g1].first_available_variant.id | append: ','
+          # Gifts: the bundle's own, otherwise the store-wide free gift (Theme settings → DrySense free gift)
+          assign gift_1 = s[k_g1]
+          assign gift_2 = s[k_g2]
+          if gift_1 == blank and gift_2 == blank and settings.ds_gift_pdp and settings.ds_gift_product != blank
+            assign gift_1 = settings.ds_gift_product
           endif
-          if s[k_g2] != blank
-            assign gifts = gifts | append: s[k_g2].first_available_variant.id | append: ','
+          assign gifts = ''
+          if gift_1 != blank and gift_1.available
+            assign gifts = gifts | append: gift_1.first_available_variant.id | append: ','
+          endif
+          if gift_2 != blank and gift_2.available
+            assign gifts = gifts | append: gift_2.first_available_variant.id | append: ','
           endif
         -%}
         <label
@@ -156,9 +162,9 @@
           {%- for gk in (1..2) -%}
             {%- liquid
               if gk == 1
-                assign g = s[k_g1]
+                assign g = gift_1
               else
-                assign g = s[k_g2]
+                assign g = gift_2
               endif
             -%}
             {%- if g != blank -%}
@@ -169,7 +175,7 @@
                   {%- endif -%}
                 </span>
                 <span class="ds-tier__gift-name"><strong>FREE</strong> {{ g.title | escape }}</span>
-                <s class="ds-tier__gift-was">{{ g.price | money }}</s>
+                <span class="ds-tier__gift-price"><s class="ds-tier__gift-was">{{ g.price | money }}</s> <span class="ds-tier__gift-free">FREE</span></span>
               </span>
             {%- endif -%}
           {%- endfor -%}

@@ -572,18 +572,26 @@ document.querySelectorAll('[data-ds-lang]').forEach((menu) => {
     });
   }
 
-  // Show the banner only where consent is still needed
+  // Show the banner only where consent is still needed. A choice the visitor already made
+  // (saved in this browser) always wins: it is re-sent to Shopify instead of asking again,
+  // so the banner never reappears on every page load.
+  const saved = stored();
   const loadFeatures = window.Shopify?.loadFeatures;
   if (typeof loadFeatures === 'function') {
     loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], (error) => {
       const p = privacy();
       if (error || !p) {
-        if (!stored()) showBanner();
+        if (!saved) showBanner();
         return;
       }
-      if (p.shouldShowBanner()) showBanner();
+      if (!p.shouldShowBanner()) return;
+      if (saved && typeof saved === 'object') {
+        apply(saved);
+      } else {
+        showBanner();
+      }
     });
-  } else if (!stored()) {
+  } else if (!saved) {
     showBanner();
   }
 })();
@@ -653,3 +661,61 @@ document.addEventListener('click', async (event) => {
     button.classList.remove('is-copied');
   }, 2000);
 });
+
+/* ---------- Free gift pop-up ---------- */
+(() => {
+  const popup = /** @type {HTMLDialogElement | null} */ (document.querySelector('[data-ds-gift-popup]'));
+  if (!popup || typeof popup.showModal !== 'function') return;
+  const KEY = 'ds-gift-popup';
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}');
+    } catch (e) {
+      return {};
+    }
+  };
+  const write = (patch) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch }));
+    } catch (e) {}
+  };
+
+  const open = () => {
+    if (!popup.open) popup.showModal();
+  };
+  const close = () => {
+    if (popup.open) popup.close();
+  };
+
+  popup.querySelectorAll('[data-ds-gift-close]').forEach((b) => b.addEventListener('click', close));
+  popup.addEventListener('click', (event) => {
+    if (event.target === popup) close();
+  });
+  popup.addEventListener('close', () => {
+    if (!read().subscribed) write({ closedAt: Date.now() });
+  });
+
+  // Signed up (here or in the footer): never show the pop-up again
+  if (document.querySelector('[data-ds-gift-success], [data-ds-signup-success]')) write({ subscribed: true });
+
+  // Coming back from submitting the pop-up form: show the result (thank you or error)
+  if (location.hash === '#DsGiftPopupForm') {
+    open();
+    return;
+  }
+
+  const state = read();
+  const days = Number(popup.dataset.days) || 7;
+  if (state.subscribed) return;
+  if (state.closedAt && Date.now() - state.closedAt < days * 86400000) return;
+
+  const delay = (Number(popup.dataset.delay) || 3) * 1000;
+  setTimeout(function tryOpen() {
+    // Wait until the cookie banner has been answered, and never over another open dialog
+    if (document.querySelector('.ds-cookie.is-visible') || document.querySelector('dialog[open]')) {
+      setTimeout(tryOpen, 1000);
+      return;
+    }
+    open();
+  }, delay);
+})();

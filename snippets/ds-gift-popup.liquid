@@ -1,0 +1,87 @@
+{%- comment -%}
+  Free gift pop-up (email capture). Opens after a delay (Theme settings →
+  DrySense free gift), once per visitor: hidden for N days after closing and
+  for good after signing up. Waits until the cookie banner has been answered.
+  Signups are saved as customers tagged "newsletter, free-gift".
+{%- endcomment -%}
+{%- liquid
+  assign gift = settings.ds_gift_product
+  assign image = settings.ds_popup_image | default: gift.featured_image
+-%}
+{%- if settings.ds_popup_enabled and template.name != 'cart' -%}
+  <dialog
+    class="ds-gift-popup"
+    id="DsGiftPopup"
+    aria-labelledby="DsGiftPopupTitle"
+    data-ds-gift-popup
+    data-delay="{{ settings.ds_popup_delay }}"
+    data-days="{{ settings.ds_popup_days }}"
+  >
+    <div class="ds-gift-popup__card{% if image == blank %} ds-gift-popup__card--no-image{% endif %}">
+      <button type="button" class="ds-gift-popup__close" aria-label="Close" data-ds-gift-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      {%- if image != blank -%}
+        <div class="ds-gift-popup__media">
+          {{ image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 700px) 360px, 100vw', loading: 'lazy', alt: gift.title }}
+        </div>
+      {%- endif -%}
+
+      <div class="ds-gift-popup__content">
+        {%- if settings.ds_popup_badge != blank -%}
+          <span class="ds-gift-popup__badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+            {{ settings.ds_popup_badge | escape }}
+          </span>
+        {%- endif -%}
+
+        {%- form 'customer', id: 'DsGiftPopupForm', class: 'ds-gift-popup__form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="ds-gift-popup__success" role="status" data-ds-gift-success>
+              <h2 id="DsGiftPopupTitle" class="ds-gift-popup__title">{{ settings.ds_popup_success_heading | escape }}</h2>
+              <p class="ds-gift-popup__text">{{ settings.ds_popup_success_text | escape }}</p>
+              <a class="ds-gift-popup__submit" href="{{ routes.root_url }}#shop">Shop DrySense</a>
+            </div>
+          {%- else -%}
+            <h2 id="DsGiftPopupTitle" class="ds-gift-popup__title">{{ settings.ds_popup_heading | escape }}</h2>
+            <p class="ds-gift-popup__text">{{ settings.ds_popup_text | escape }}</p>
+
+            {%- if gift != blank -%}
+              <p class="ds-gift-popup__worth">
+                <span>{{ gift.title | escape }}</span>
+                <s>{{ gift.price | money }}</s>
+                <strong>FREE</strong>
+              </p>
+            {%- endif -%}
+
+            <input type="hidden" name="contact[tags]" value="newsletter, free-gift">
+            <label for="DsGiftPopupEmail" class="visually-hidden">Email address</label>
+            <input
+              id="DsGiftPopupEmail"
+              class="ds-gift-popup__input"
+              type="email"
+              name="contact[email]"
+              placeholder="Your email address"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            >
+            <button type="submit" class="ds-gift-popup__submit">{{ settings.ds_popup_button | escape }}</button>
+            {%- if form.errors -%}
+              <p class="ds-gift-popup__error" role="alert">
+                {{- form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email -}}
+              </p>
+            {%- endif -%}
+            <button type="button" class="ds-gift-popup__skip" data-ds-gift-close>No thanks</button>
+            {%- if settings.ds_popup_fine != blank -%}
+              <p class="ds-gift-popup__fine">{{ settings.ds_popup_fine | escape }}</p>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}

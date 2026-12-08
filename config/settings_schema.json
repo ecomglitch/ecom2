@@ -1623,6 +1623,105 @@
     ]
   },
   {
+    "name": "DrySense free gift",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Pick the gift product once (e.g. Thermal Merino Socks). It is shown as a FREE gift on product pages, in the pop-up and in the footer, and added to the cart with every DrySense. Make it free at checkout with a Buy X get Y automatic discount."
+      },
+      {
+        "type": "product",
+        "id": "ds_gift_product",
+        "label": "Free gift product"
+      },
+      {
+        "type": "checkbox",
+        "id": "ds_gift_pdp",
+        "label": "Show and add the gift on product pages",
+        "default": true,
+        "info": "Used for bundles that have no gift of their own"
+      },
+      {
+        "type": "header",
+        "content": "Pop-up"
+      },
+      {
+        "type": "checkbox",
+        "id": "ds_popup_enabled",
+        "label": "Show free gift pop-up",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "ds_popup_delay",
+        "label": "Show after",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "unit": "s",
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "ds_popup_days",
+        "label": "Show again after closing",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "unit": "d",
+        "default": 7
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_badge",
+        "label": "Badge",
+        "default": "FREE GIFT"
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_heading",
+        "label": "Heading",
+        "default": "Get a Free Gift with your first DrySense."
+      },
+      {
+        "type": "textarea",
+        "id": "ds_popup_text",
+        "label": "Text",
+        "default": "Join the list and we’ll include a pair of Thermal Merino Socks for FREE with your order."
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_button",
+        "label": "Button",
+        "default": "Claim My Free Gift"
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_success_heading",
+        "label": "Success heading",
+        "default": "You’re in! Your gift is reserved."
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_success_text",
+        "label": "Success text",
+        "default": "Your free Thermal Merino Socks will be added to your first DrySense order."
+      },
+      {
+        "type": "text",
+        "id": "ds_popup_fine",
+        "label": "Small print",
+        "default": "One free gift per order. Unsubscribe anytime."
+      },
+      {
+        "type": "image_picker",
+        "id": "ds_popup_image",
+        "label": "Image",
+        "info": "Defaults to the gift product image"
+      }
+    ]
+  },
+  {
     "name": "DrySense cart",
     "settings": [
       {
