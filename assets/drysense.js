@@ -310,7 +310,7 @@ function initBundles(root) {
       const lines = items.map((item) => `${item.id}:${item.quantity}`).join(',');
       const params = new URLSearchParams({ payment: 'shop_pay' });
       if (selected.dataset.code) params.set('discount', selected.dataset.code);
-      shopPay.href = `/cart/${lines}?${params}`;
+      shopPay.href = `${window.Theme?.routes?.cart_url ?? '/cart'}/${lines}?${params}`;
       shopPay.classList.toggle('is-disabled', soldOut);
       shopPay.setAttribute('aria-disabled', String(soldOut));
     }

@@ -215,7 +215,7 @@
   {%- if s.show_dynamic_checkout and main_variant.available -%}
     <a
       class="ds-shoppay"
-      href="/cart/{{ main_variant.id }}:1?payment=shop_pay"
+      href="{{ routes.cart_url }}/{{ main_variant.id }}:1?payment=shop_pay"
       data-ds-shoppay
       rel="nofollow"
     >
