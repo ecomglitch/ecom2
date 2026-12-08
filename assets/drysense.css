@@ -5284,3 +5284,47 @@ html.ds-anim-pre .ds-buy {
 .ds-consent *::after {
   box-sizing: border-box;
 }
+
+/* ==========================================================================
+   Buy with Shop Pay (whole bundle via cart permalink)
+   ========================================================================== */
+.ds-shoppay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 14px;
+  background: #5a31f4;
+  color: #fff;
+  font-family: var(--ds-font);
+  font-size: 16px;
+  text-decoration: none;
+  transition: background-color 0.15s ease-out;
+}
+
+.ds-shoppay span {
+  font-weight: 500;
+}
+
+.ds-shoppay strong {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ds-shoppay:hover,
+.ds-shoppay:focus-visible {
+  background: #4a21e0;
+  color: #fff;
+}
+
+.ds-shoppay:focus-visible {
+  outline: 2px solid var(--ds-ink);
+  outline-offset: 3px;
+}
+
+.ds-shoppay.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}

@@ -226,12 +226,17 @@ document.querySelectorAll('[data-ds-ugc-track]').forEach((track) => {
 /** @param {HTMLElement} root */
 function initBundles(root) {
   const variants = JSON.parse(root.querySelector('[data-ds-variants]')?.textContent || '[]');
-  const byId = new Map(variants.map((v) => [String(v.id), v]));
+  // A variant can appear twice (this product and a bundle's picked product): keep the "main" entry
+  const byId = new Map();
+  variants.forEach((v) => {
+    const key = String(v.id);
+    if (!byId.has(key) || v.main) byId.set(key, v);
+  });
+  const shopPay = /** @type {HTMLAnchorElement | null} */ (root.querySelector('[data-ds-shoppay]'));
   const money = (cents) =>
     formatMoney(Math.round(cents), root.dataset.moneyFormat || '{{amount}}', root.dataset.currency || '');
   const tiers = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-ds-tier]')]);
   const button = /** @type {HTMLButtonElement | null} */ (root.querySelector('[data-ds-bundle-button]'));
-  const express = root.querySelector('.ds-bundles__express');
 
   /** Variant id of every item in a tier (each item has a select or hidden input) */
   const unitIds = (tier) =>
@@ -299,12 +304,16 @@ function initBundles(root) {
     setText(button, '.ds-buy__label', soldOut ? 'Sold out' : button.dataset.label || 'Add to cart');
     if (p) setText(button, '[data-ds-buy-price]', money(p.now));
 
-    // Express checkout (Shop Pay etc.) buys the first item at the bundle's item count
-    const expressId = /** @type {HTMLInputElement | null | undefined} */ (express?.querySelector('input[name="id"]'));
-    const expressQty = /** @type {HTMLInputElement | null | undefined} */ (express?.querySelector('input[name="quantity"]'));
+    // Buy with Shop Pay: a cart permalink with exactly this bundle (units + gifts)
     const first = byId.get(String(ids[0]));
-    if (expressId && first?.main) expressId.value = String(ids[0]);
-    if (expressQty) expressQty.value = String(ids.filter((id) => byId.get(String(id))?.main).length || 1);
+    if (shopPay) {
+      const lines = items.map((item) => `${item.id}:${item.quantity}`).join(',');
+      const params = new URLSearchParams({ payment: 'shop_pay' });
+      if (selected.dataset.code) params.set('discount', selected.dataset.code);
+      shopPay.href = `/cart/${lines}?${params}`;
+      shopPay.classList.toggle('is-disabled', soldOut);
+      shopPay.setAttribute('aria-disabled', String(soldOut));
+    }
 
     // Keep the intro price in sync with the first item when it is this product
     const intro = document.querySelector('.ds-intro');

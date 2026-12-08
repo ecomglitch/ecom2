@@ -207,12 +207,21 @@
   </button>
   <p id="DsBundleStatus-{{ block.id }}" class="ds-cart-status" role="status" aria-live="polite"></p>
 
+  {%- comment -%}
+    Buy with Shop Pay for the whole selected bundle (units + free gift). Shopify's built-in
+    express button can only buy one variant, so this uses a cart permalink
+    (/cart/ID:QTY,ID:QTY?payment=shop_pay) that drysense.js keeps in sync with the selection.
+  {%- endcomment -%}
   {%- if s.show_dynamic_checkout and main_variant.available -%}
-    {%- form 'product', product, class: 'ds-bundles__express' -%}
-      <input type="hidden" name="id" value="{{ main_variant.id }}">
-      <input type="hidden" name="quantity" value="1">
-      {{ form | payment_button }}
-    {%- endform -%}
+    <a
+      class="ds-shoppay"
+      href="/cart/{{ main_variant.id }}:1?payment=shop_pay"
+      data-ds-shoppay
+      rel="nofollow"
+    >
+      <span>Buy with</span>
+      <strong>Shop Pay</strong>
+    </a>
   {%- endif -%}
 </div>
 
@@ -221,7 +230,7 @@
   "name": "DrySense: Bundles",
   "settings": [
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Add to cart" },
-    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show Shop Pay / express checkout", "default": true },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show \"Buy with Shop Pay\" button", "default": true, "info": "Buys the selected bundle including the free gift" },
     {
       "type": "select",
       "id": "default_tier",
