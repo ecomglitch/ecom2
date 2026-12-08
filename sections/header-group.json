@@ -18,22 +18,28 @@
         "label": "Winter Sale",
         "offer": "35% OFF",
         "extra": "+ Free shipping",
+        "link": "/pages/shop",
         "end_date": "2026-11-30",
         "end_time": "23:59",
         "timer_label": "Ends in",
         "shop_product": "drysense-shoe-dryer",
-        "show_languages": true,
-        "languages": "EN|English\nSQ|Shqip\nDE|Deutsch\nIT|Italiano\nFR|Français",
-        "show_currency": true,
-        "link": "/pages/shop"
+        "show_currency": false,
+        "show_languages": false,
+        "languages": "EN|English\nSQ|Shqip\nDE|Deutsch\nIT|Italiano\nFR|Français"
       }
     },
     "ds_header": {
       "type": "ds-header",
-      "settings": {
-        "logo_height": 40
-      },
       "blocks": {
+        "home": {
+          "type": "link",
+          "settings": {
+            "label": "Home",
+            "product": "",
+            "link": "/",
+            "highlight": false
+          }
+        },
         "shop": {
           "type": "link",
           "settings": {
@@ -47,28 +53,27 @@
           "type": "link",
           "settings": {
             "label": "Guide",
-            "link": "/pages/guide"
+            "product": "",
+            "link": "/pages/guide",
+            "highlight": false
           }
         },
         "how": {
           "type": "link",
           "settings": {
             "label": "How it works",
-            "link": "/#how-it-works"
+            "product": "",
+            "link": "/#how-it-works",
+            "highlight": false
           }
         },
         "contact": {
           "type": "link",
           "settings": {
             "label": "Contact",
-            "link": "/pages/contact"
-          }
-        },
-        "home": {
-          "type": "link",
-          "settings": {
-            "label": "Home",
-            "link": "/"
+            "product": "",
+            "link": "/pages/contact",
+            "highlight": false
           }
         }
       },
@@ -78,7 +83,10 @@
         "guide",
         "how",
         "contact"
-      ]
+      ],
+      "settings": {
+        "logo_height": 40
+      }
     }
   },
   "order": [
