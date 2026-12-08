@@ -1,8 +1,7 @@
 {%- comment -%}
   Top bar: language switcher · sale offer with a real countdown.
-  - The countdown runs to the end date/time set here (store time zone). When the
-    sale ends, the offer + timer disappear (server-side and live); the language
-    switcher stays.
+  - The countdown runs to the end date/time set here (store time zone). When it
+    ends, only the timer disappears (server-side and live); the offer text stays.
   - The language switcher is design-only for now (no translation yet).
 {%- endcomment -%}
 {%- liquid
@@ -18,8 +17,9 @@
     assign end_iso = s.end_date | append: 'T' | append: end_time | append: ':00' | append: tz_hours | append: ':' | append: tz_minutes
     assign now_key = 'now' | date: '%Y%m%d%H%M' | plus: 0
     assign end_key = s.end_date | remove: '-' | append: end_time | remove: ':' | plus: 0
+    # Sale countdown over: keep the offer text, drop only the timer
     if now_key >= end_key
-      assign show_offer = false
+      assign end_iso = ''
     endif
   endif
 
@@ -156,7 +156,7 @@
       "type": "text",
       "id": "end_date",
       "label": "Sale ends on (YYYY-MM-DD)",
-      "info": "Use the real end date. The offer and timer hide themselves when the sale ends. Leave blank for no timer."
+      "info": "Use the real end date. After it, the timer hides itself and the offer text stays. Leave blank for no timer."
     },
     { "type": "text", "id": "end_time", "label": "Ends at (HH:MM, store time)", "default": "23:59" },
     { "type": "text", "id": "timer_label", "label": "Timer label", "default": "Ends in" },

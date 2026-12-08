@@ -437,8 +437,10 @@ document.querySelectorAll('[data-ds-countdown]').forEach((bar) => {
     const left = Math.max(0, end - Date.now());
     if (left === 0) {
       clearInterval(timer);
-      // Sale over: remove the offer/timer only (top bar keeps language + Shop)
-      bar.setAttribute('hidden', '');
+      // Countdown over: in the top bar hide just the timer (the offer text stays);
+      // anywhere else (e.g. the product page) the element is the timer itself
+      const timerEl = bar.querySelector('.ds-promo__timer') || bar;
+      timerEl.setAttribute('hidden', '');
       return;
     }
     const sec = Math.floor(left / 1000);
